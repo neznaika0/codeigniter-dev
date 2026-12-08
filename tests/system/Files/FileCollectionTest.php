@@ -51,7 +51,7 @@ final class FileCollectionTest extends CIUnitTestCase
     {
         $method = self::getPrivateMethodInvoker(FileCollection::class, 'resolveDirectory');
 
-        $this->assertSame($this->directory, $method($this->directory));
+        $this->assertSamePath($this->directory, $method($this->directory));
     }
 
     public function testResolveDirectoryFile(): void
@@ -72,7 +72,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $method = self::getPrivateMethodInvoker(FileCollection::class, 'resolveDirectory');
 
-        $this->assertSame($this->directory, $method($link));
+        $this->assertSamePath($this->directory, $method($link));
 
         unlink($link);
     }
@@ -81,7 +81,7 @@ final class FileCollectionTest extends CIUnitTestCase
     {
         $method = self::getPrivateMethodInvoker(FileCollection::class, 'resolveFile');
 
-        $this->assertSame($this->file, $method($this->file));
+        $this->assertSamePath($this->file, $method($this->file));
     }
 
     public function testResolveFileSymlink(): void
@@ -92,7 +92,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $method = self::getPrivateMethodInvoker(FileCollection::class, 'resolveFile');
 
-        $this->assertSame($this->file, $method($link));
+        $this->assertSamePath($this->file, $method($link));
 
         unlink($link);
     }
@@ -120,7 +120,7 @@ final class FileCollectionTest extends CIUnitTestCase
             ];
         };
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testConstructorCallsDefine(): void
@@ -133,7 +133,7 @@ final class FileCollectionTest extends CIUnitTestCase
             }
         };
 
-        $this->assertSame([$this->file], $collection->get());
+        $this->assertSamePath([$this->file], $collection->get());
     }
 
     public function testAddStringFile(): void
@@ -142,7 +142,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $files->add(SUPPORTPATH . 'Files/baker/banana.php');
 
-        $this->assertSame([$this->file], $files->get());
+        $this->assertSamePath([$this->file], $files->get());
     }
 
     public function testAddStringFileRecursiveDoesNothing(): void
@@ -151,7 +151,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $files->add(SUPPORTPATH . 'Files/baker/banana.php', true);
 
-        $this->assertSame([$this->file], $files->get());
+        $this->assertSamePath([$this->file], $files->get());
     }
 
     public function testAddStringDirectory(): void
@@ -166,7 +166,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $files->add(SUPPORTPATH . 'Files/able');
 
-        $this->assertSame($expected, $files->get());
+        $this->assertSamePath($expected, $files->get());
     }
 
     public function testAddStringDirectoryRecursive(): void
@@ -183,7 +183,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $files->add(SUPPORTPATH . 'Files');
 
-        $this->assertSame($expected, $files->get());
+        $this->assertSamePath($expected, $files->get());
     }
 
     public function testAddArrayFiles(): void
@@ -200,7 +200,7 @@ final class FileCollectionTest extends CIUnitTestCase
             SUPPORTPATH . 'Files/baker/banana.php',
         ]);
 
-        $this->assertSame($expected, $files->get());
+        $this->assertSamePath($expected, $files->get());
     }
 
     public function testAddArrayDirectoryAndFile(): void
@@ -219,7 +219,7 @@ final class FileCollectionTest extends CIUnitTestCase
             SUPPORTPATH . 'Files/baker/banana.php',
         ]);
 
-        $this->assertSame($expected, $files->get());
+        $this->assertSamePath($expected, $files->get());
     }
 
     public function testAddArrayRecursive(): void
@@ -240,16 +240,16 @@ final class FileCollectionTest extends CIUnitTestCase
             SUPPORTPATH . 'Log',
         ], true);
 
-        $this->assertSame($expected, $files->get());
+        $this->assertSamePath($expected, $files->get());
     }
 
     public function testAddFile(): void
     {
         $collection = new FileCollection();
-        $this->assertSame([], $this->getPrivateProperty($collection, 'files'));
+        $this->assertSamePath([], $this->getPrivateProperty($collection, 'files'));
 
         $collection->addFile($this->file);
-        $this->assertSame([$this->file], $this->getPrivateProperty($collection, 'files'));
+        $this->assertSamePath([$this->file], $this->getPrivateProperty($collection, 'files'));
     }
 
     public function testAddFileMissing(): void
@@ -281,7 +281,7 @@ final class FileCollectionTest extends CIUnitTestCase
         ];
 
         $collection->addFiles($files);
-        $this->assertSame($files, $this->getPrivateProperty($collection, 'files'));
+        $this->assertSamePath($files, $this->getPrivateProperty($collection, 'files'));
     }
 
     public function testGet(): void
@@ -289,7 +289,7 @@ final class FileCollectionTest extends CIUnitTestCase
         $collection = new FileCollection();
         $collection->addFile($this->file);
 
-        $this->assertSame([$this->file], $collection->get());
+        $this->assertSamePath([$this->file], $collection->get());
     }
 
     public function testGetSorts(): void
@@ -302,7 +302,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->addFiles($files);
 
-        $this->assertSame(array_reverse($files), $collection->get());
+        $this->assertSamePath(array_reverse($files), $collection->get());
     }
 
     public function testGetUniques(): void
@@ -314,7 +314,7 @@ final class FileCollectionTest extends CIUnitTestCase
         ];
 
         $collection->addFiles($files);
-        $this->assertSame([$this->file], $collection->get());
+        $this->assertSamePath([$this->file], $collection->get());
     }
 
     public function testSet(): void
@@ -322,7 +322,7 @@ final class FileCollectionTest extends CIUnitTestCase
         $collection = new FileCollection();
 
         $collection->set([$this->file]);
-        $this->assertSame([$this->file], $collection->get());
+        $this->assertSamePath([$this->file], $collection->get());
     }
 
     public function testSetInvalid(): void
@@ -347,7 +347,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->removeFile($this->file);
 
-        $this->assertSame([$this->directory . 'apple.php'], $collection->get());
+        $this->assertSamePath([$this->directory . 'apple.php'], $collection->get());
     }
 
     public function testRemoveFiles(): void
@@ -362,7 +362,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->removeFiles($files);
 
-        $this->assertSame([], $collection->get());
+        $this->assertSamePath([], $collection->get());
     }
 
     public function testAddDirectoryInvalid(): void
@@ -386,7 +386,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->addDirectory($this->directory);
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testAddDirectoryRecursive(): void
@@ -402,7 +402,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->addDirectory(SUPPORTPATH . 'Files', true);
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testAddDirectories(): void
@@ -421,7 +421,7 @@ final class FileCollectionTest extends CIUnitTestCase
             SUPPORTPATH . 'Files/baker',
         ]);
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testAddDirectoriesRecursive(): void
@@ -441,7 +441,7 @@ final class FileCollectionTest extends CIUnitTestCase
             SUPPORTPATH . 'Log',
         ], true);
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testRemovePatternEmpty(): void
@@ -453,7 +453,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->removePattern('');
 
-        $this->assertSame($files, $collection->get());
+        $this->assertSamePath($files, $collection->get());
     }
 
     public function testRemovePatternRegex(): void
@@ -468,7 +468,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->removePattern('#[a-z]+_.*#');
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testRemovePatternPseudo(): void
@@ -484,7 +484,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->removePattern('*_*.php');
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testRemovePatternScope(): void
@@ -499,7 +499,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->removePattern('*.php', $this->directory);
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testRetainPatternEmpty(): void
@@ -511,7 +511,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->retainPattern('');
 
-        $this->assertSame($files, $collection->get());
+        $this->assertSamePath($files, $collection->get());
     }
 
     public function testRetainPatternRegex(): void
@@ -527,7 +527,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->retainPattern('#[a-z]+_.*#');
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testRetainPatternPseudo(): void
@@ -541,7 +541,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->retainPattern('*_?.php');
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testRetainPatternScope(): void
@@ -557,7 +557,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->retainPattern('*_?.php', $this->directory);
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testRetainMultiplePatternsEmptyArray(): void
@@ -569,7 +569,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->retainMultiplePatterns([]);
 
-        $this->assertSame($files, $collection->get());
+        $this->assertSamePath($files, $collection->get());
     }
 
     public function testRetainMultiplePatternsEmptyString(): void
@@ -581,7 +581,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->retainMultiplePatterns(['']);
 
-        $this->assertSame($files, $collection->get());
+        $this->assertSamePath($files, $collection->get());
     }
 
     public function testRetainMultiplePatternsRegex(): void
@@ -596,7 +596,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->retainMultiplePatterns(['#(apple).*#', '#(banana).*#']);
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testRetainMultiplePatternsPseudo(): void
@@ -611,7 +611,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->retainMultiplePatterns(['apple*', 'banana*']);
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testRetainMultiplePatternsScope(): void
@@ -627,7 +627,7 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $collection->retainMultiplePatterns(['*_?.php'], $this->directory);
 
-        $this->assertSame($expected, $collection->get());
+        $this->assertSamePath($expected, $collection->get());
     }
 
     public function testCount(): void
