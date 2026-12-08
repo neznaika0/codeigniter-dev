@@ -34,7 +34,10 @@ use Config\Services;
 use Config\Session;
 use Exception;
 use Override;
+use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
+use SebastianBergmann\Comparator\ComparisonFailure;
 
 /**
  * Framework test case for PHPUnit.
@@ -519,6 +522,103 @@ abstract class CIUnitTestCase extends TestCase
     public function assertSameSql(string $expected, string $actual, string $message = ''): void
     {
         $this->assertSame($expected, str_replace(["\r\n", "\r", "\n"], ' ', $actual), $message);
+    }
+
+    /**
+     * Asserts that two paths (or two lists of paths) point to the same location.
+     *
+     * Comparison is two-staged per element:
+     * - first the raw strings are compared with `===`
+     * (so identical dummy paths pass without touching the filesystem).
+     * - if they differ, both values are resolved via `realpath()` and the
+     * results are compared (so platform-specific are normalized).
+     *
+     * Both arguments must be of the same type; array keys are matched one-to-one;
+     * non-string elements are rejected. If both paths are unresolvable — or the
+     * resolved paths differ — the assertion fails.
+     *
+     * @param array<array-key, string>|string $expected
+     * @param array<array-key, string>|string $actual
+     *
+     * @throws AssertionFailedError
+     */
+    public function assertSamePath(array|string $expected, array|string $actual, string $message = 'The string values of the paths are not the same or contain non‑existent paths.'): void
+    {
+        if (is_array($expected) !== is_array($actual)) {
+            $this->fail('Expected and actual must be of the same type: both arrays or both strings.');
+        }
+
+        if (is_string($expected) && is_string($actual)) {
+            if ($expected === $actual) {
+                $this->addToAssertionCount(1);
+
+                return;
+            }
+
+            $expectedArray     = [$expected];
+            $actualArray       = [$actual];
+            $comparisonFailure = new ComparisonFailure(
+                $expected,
+                $actual,
+                print_r($expected, true),
+                print_r($actual, true),
+                $message,
+            );
+        } else {
+            $expectedArray     = $expected;
+            $actualArray       = $actual;
+            $comparisonFailure = new ComparisonFailure(
+                $expectedArray,
+                $actualArray,
+                print_r($expectedArray, true),
+                print_r($actualArray, true),
+                $message,
+            );
+        }
+
+        if (count($expectedArray) !== count($actualArray)) {
+            throw new ExpectationFailedException(
+                $comparisonFailure->getMessage(),
+                $comparisonFailure,
+            );
+        }
+
+        foreach ($expectedArray as $key => $expectedPath) {
+            if (! array_key_exists($key, $actualArray)) {
+                $this->fail(sprintf("Key '%s' is missing in actual.", $key));
+            }
+
+            $actualPath = $actualArray[$key];
+
+            if (! is_string($expectedPath) || ! is_string($actualPath)) {
+                $this->fail(sprintf("Both values at key '%s' must be strings representing paths.", $key));
+            }
+
+            if ($expectedPath === $actualPath) {
+                continue;
+            }
+
+            $expectedReal = realpath($expectedPath);
+            $actualReal   = realpath($actualPath);
+
+            if ($expectedReal === false && $actualReal === false) {
+                throw new ExpectationFailedException(
+                    $comparisonFailure->getMessage(),
+                    $comparisonFailure,
+                );
+            }
+
+            if ($expectedReal === $actualReal) {
+                continue;
+            }
+
+            throw new ExpectationFailedException(
+                $comparisonFailure->getMessage(),
+                $comparisonFailure,
+            );
+        }
+
+        $this->addToAssertionCount(1);
     }
 
     // --------------------------------------------------------------------

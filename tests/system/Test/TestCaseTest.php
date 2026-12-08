@@ -16,6 +16,8 @@ namespace CodeIgniter\Test;
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\Events\Events;
 use Override;
+use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Test\TestForReflectionHelper;
 
@@ -138,5 +140,174 @@ final class TestCaseTest extends CIUnitTestCase
         $testCase->triggerTearDown();
 
         $this->assertSame($default, is_windows());
+    }
+
+    /**
+     * @param array<array-key, int|string>|string $expected
+     * @param array<array-key, int|string>|string $actual
+     */
+    #[DataProvider('provideAssertSamePath')]
+    public function testAssertSamePath(array|string $expected, array|string $actual, bool $mustFail = false): void
+    {
+        if ($mustFail) {
+            $this->expectException(AssertionFailedError::class);
+        }
+
+        $this->assertSamePath($expected, $actual);
+    }
+
+    /**
+     * @return iterable<array<array-key, mixed>>
+     */
+    public static function provideAssertSamePath(): iterable
+    {
+        // Passed tests
+        if (DIRECTORY_SEPARATOR === '\\') {
+            yield 'An equal real file, case-sensitive' => [
+                SUPPORTPATH . 'Files/able/apple.php',
+                SUPPORTPATH . 'Files/Able/Apple.PHP',
+            ];
+
+            yield 'An equal real file with a mixed slash' => [
+                SUPPORTPATH . 'Files\able\apple.php',
+                SUPPORTPATH . 'Files/able/apple.php',
+            ];
+
+            yield 'An equal real file with a mixed slash (reverse)' => [
+                SUPPORTPATH . 'Files/able/apple.php',
+                SUPPORTPATH . 'Files\able\apple.php',
+            ];
+
+            yield 'An equal real file with a mixed slash, case‑sensitive' => [
+                SUPPORTPATH . 'Files/able/apple.php',
+                SUPPORTPATH . 'Files\Able\Apple.PHP',
+            ];
+
+            yield 'An equal real file with a mixed slash, case‑sensitive (reverse)' => [
+                SUPPORTPATH . 'Files\Able\Apple.PHP',
+                SUPPORTPATH . 'Files/able/apple.php',
+            ];
+        } else {
+            yield '"/tmp" normalizes with a redundant "." segment' => [
+                rtrim(TESTPATH, '/'),
+                TESTPATH . '.',
+            ];
+
+            yield '"/tmp" normalizes with a trailing slash' => [
+                rtrim(TESTPATH, '/'),
+                TESTPATH,
+            ];
+
+            yield 'Root "/" is the same as "/.."' => [
+                '/',
+                '/..',
+            ];
+
+            yield 'Root "/" is the same as "/./"' => [
+                '/',
+                '/./',
+            ];
+        }
+
+        yield 'An equal real catalog' => [
+            SUPPORTPATH . 'Files',
+            SUPPORTPATH . 'Files',
+        ];
+
+        yield 'An equal real catalog with a trailing slash.' => [
+            SUPPORTPATH . 'Files/',
+            SUPPORTPATH . 'Files/',
+        ];
+
+        yield 'An equal real catalog with a trailing backslash' => [
+            SUPPORTPATH . 'Files\\',
+            SUPPORTPATH . 'Files\\',
+        ];
+
+        yield 'An equal real file' => [
+            SUPPORTPATH . 'Files/able/apple.php',
+            SUPPORTPATH . 'Files/able/apple.php',
+        ];
+
+        yield 'An equal real file via a relative path, with "."' => [
+            './composer.json',
+            '././composer.json',
+        ];
+
+        yield 'An equal real file via a relative path' => [
+            './composer.json',
+            'composer.json',
+        ];
+
+        yield 'An equal dummy catalog' => [
+            '../Dummy',
+            '../Dummy',
+        ];
+
+        yield 'An equal dummy catalog with a trailing slash.' => [
+            '../Dummy/',
+            '../Dummy/',
+        ];
+
+        yield 'An equal dummy catalog with a trailing backslash' => [
+            '../Dummy\\',
+            '../Dummy\\',
+        ];
+
+        yield 'An equal dummy file' => [
+            '../Dummy/able/apple.php',
+            '../Dummy/able/apple.php',
+        ];
+
+        yield 'An equal empty path' => [
+            '',
+            '',
+        ];
+
+        yield 'An equal empty path (array)' => [
+            [],
+            [],
+        ];
+
+        yield 'An equal paths via realpath(): CWD and "."' => [
+            getcwd(),
+            '.',
+        ];
+
+        yield 'An equal real file (array)' => [
+            [SUPPORTPATH . 'Files/able/apple.php', SUPPORTPATH . 'Files/baker/banana.php'],
+            [SUPPORTPATH . 'Files/able/apple.php', SUPPORTPATH . 'Files/baker/banana.php'],
+        ];
+
+        // Fallen tests
+        yield 'An equal dummy file with a mixed slash' => [
+            '../Dummy\able\apple.php',
+            '../Dummy/able/apple.php',
+            true,
+        ];
+
+        yield 'An equal dummy file with a mixed slash, case‑sensitive' => [
+            '../Dummy\Able\Apple.PHP',
+            '../Dummy/able/apple.php',
+            true,
+        ];
+
+        yield 'Different input types in the method' => [
+            ['../Dummy/able/apple.php'],
+            '../Dummy/able/apple.php',
+            true,
+        ];
+
+        yield 'The array has a different number of keys' => [
+            [SUPPORTPATH . 'Files/able/apple.php'],
+            [SUPPORTPATH . 'Files/able/apple.php', SUPPORTPATH . 'Files/baker/banana.php'],
+            true,
+        ];
+
+        yield 'The path is not a string' => [
+            [10_000],
+            [10_000],
+            true,
+        ];
     }
 }
