@@ -464,8 +464,8 @@ class Table
             $this->heading = $this->_prepArgs($object->getFieldNames());
         }
 
-        foreach ($object->getResultArray() as $row) {
-            $this->rows[] = $this->_prepArgs($row);
+        foreach ($object->getResultArray() as &$row) {
+            $this->addRow($row);
         }
     }
 

@@ -395,6 +395,33 @@ final class TableTest extends CIUnitTestCase
         $this->assertSame($expected, $this->table->rows[1]);
     }
 
+    public function testSetFromObjectWithSyncRowsWithHeading(): void
+    {
+        $dummy           = new stdClass();
+        $dummy->connID   = null;
+        $dummy->resultID = null;
+
+        $DBResult = new DBResultDummy($dummy->connID, $dummy->resultID); // @phpstan-ignore argument.type, argument.type
+
+        $this->table->setSyncRowsWithHeading(true)
+            ->setHeading(['email' => 'Email'])
+            ->setFromDBResult($DBResult); // @phpstan-ignore method.notFound
+
+        $this->assertSame(
+            [
+                'email' => [
+                    'data' => 'Email',
+                ],
+            ],
+            $this->table->heading,
+        );
+
+        $this->assertSame([
+            ['email' => ['data' => 'john@doe.com']],
+            ['email' => ['data' => 'foo@bar.com']],
+        ], $this->table->rows);
+    }
+
     public function testGenerate(): void
     {
         // Prepare the data
