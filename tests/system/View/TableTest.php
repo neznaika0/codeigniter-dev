@@ -924,4 +924,52 @@ final class TableTest extends CIUnitTestCase
         $this->assertStringContainsString('<td>codigo2</td><td>2023-10-16 21:53:25</td><td>REAL</td><td>10</td>', $generated);
         $this->assertStringContainsString('<td>codigo3</td><td>2023-10-16 21:53:25</td><td>PERCENTUAL</td><td>10</td>', $generated);
     }
+
+    public function testSyncRowsWithHeadingFalseAndAutoHeadingTrue(): void
+    {
+        $this->table->autoHeading = true;
+        $this->table->setSyncRowsWithHeading(false);
+
+        $generatedDefault = $this->table->generate([
+            ['Id', 'Name', 'Age'],
+            ['name' => 'Fred', 'age' => 30, 'id' => 5],
+        ]);
+        $expectedDefault = <<<'HTML'
+            <table border="0" cellpadding="4" cellspacing="0">
+            <thead>
+            <tr>
+            <th>Id</th><th>Name</th><th>Age</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+            <td>Fred</td><td>30</td><td>5</td></tr>
+            </tbody>
+            </table>
+            HTML;
+        $this->assertSame($expectedDefault, $generatedDefault);
+    }
+
+    public function testUnexpectedIfSyncRowsWithHeadingTrueAndAutoHeadingTrue(): void
+    {
+        $this->table->autoHeading = true;
+        $this->table->setSyncRowsWithHeading(true);
+
+        $generatedSynced = $this->table->generate([
+            ['name' => 'Fred', 'age' => 30, 'id' => 5],
+            ['age' => 25, 'name' => 'John', 'id' => 7],
+        ]);
+        $expectedSynced = <<<'HTML'
+            <table border="0" cellpadding="4" cellspacing="0">
+            <thead>
+            <tr>
+            <th>Fred</th><th>30</th><th>5</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+            <td>John</td><td>25</td><td>7</td></tr>
+            </tbody>
+            </table>
+            HTML;
+        $this->assertSame($expectedSynced, $generatedSynced);
+    }
 }
